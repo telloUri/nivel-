@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nivel · Panel</title>
+<style>
+  :root{--bg:#000;--card:#0e0e0e;--line:#1f1f1f;--txt:#f2f2f2;--dim:#8a8a8a;--faint:#4a4a4a;--bad:#ff5a5a;--gold:#e8c66a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:15px}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 120px}
+  h1{font-size:13px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;font-weight:500;margin:6px 4px 2px}
+  .big{font-size:30px;font-weight:600;margin:0 4px 6px}
+  h2{font-size:12px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-weight:500;margin:26px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+  h2 button{font-size:12px;letter-spacing:0;text-transform:none}
+  .item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:8px}
+  .item.sel{border-color:var(--txt)}
+  .body{flex:1;min-width:0;cursor:pointer}
+  .name{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+  .meta{font-size:12px;color:var(--dim);margin-top:3px}
+  .g{color:var(--gold)} .pen{color:var(--bad)}
+  .empty{color:var(--faint);font-size:14px;padding:12px 4px;line-height:1.5}
+  .btn{background:var(--txt);color:#000;border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--faint)}
+  .btn.bad{background:transparent;color:var(--bad);border:1px solid #4a1f1f}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .btn:disabled{opacity:.3}
+  .tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+  .tabs button{flex:1;background:none;border:0;color:var(--dim);padding:11px 4px;font-size:14px;cursor:pointer}
+  .tabs button.on{background:var(--txt);color:#000;font-weight:600}
+  label{display:block;font-size:12px;color:var(--dim);margin:14px 0 6px;letter-spacing:.04em}
+  input,select{width:100%;background:#000;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:12px;font-size:15px;outline:none}
+  input:focus,select:focus{border-color:var(--faint)}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;background:none;border:0;color:var(--dim);padding:11px;font-size:14px;cursor:pointer}
+  .seg button.on{background:var(--txt);color:#000;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:13px;color:var(--dim);background:none;cursor:pointer}
+  .chip.on{border-color:var(--txt);color:var(--txt)}
+  .dow .chip{flex:1;text-align:center;padding:9px 0;min-width:36px}
+  .rowi{display:flex;align-items:center;gap:10px}.rowi input{width:80px;text-align:center}
+  .actions{display:flex;gap:10px;margin-top:22px}.actions .btn{flex:1;padding:13px}
+  .hint{font-size:12px;color:var(--faint);margin-top:6px;line-height:1.5}
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+  .sheet{background:#0b0b0b;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;width:100%;max-width:640px;padding:22px 20px 26px;max-height:90vh;overflow:auto}
+  .sheet h3{margin:0 0 6px;font-size:18px;font-weight:600}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--line);padding:12px 16px;display:none}
+  .bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .bar .in span{flex:1;font-size:13px;color:var(--gold)}
+  .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--txt);color:#000;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;z-index:20;transition:opacity .3s}
+  code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:13px}
+  a{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="bar" id="savebar"><div class="in"><span>Cambios sin guardar</span>
+  <button class="btn ghost" onclick="discard()">Descartar</button><button class="btn" id="savebtn" onclick="saveAll()">Guardar</button></div></div>
+<div id="modal"></div>
+
+<script>
+// ---------- configuración ----------
+const DOW = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const DOWL = { L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const norm = s => String(s || '').trim().toLowerCase();
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+
+function detectRepo() {
+  const h = location.hostname;
+  if (h.endsWith('.github.io')) { const r = location.pathname.split('/').filter(Boolean)[0]; if (r) return h.split('.')[0] + '/' + r; }
+  return store.get('nivel_repo') || '';
+}
+let REPO = detectRepo(), TOKEN = store.get('nivel_token') || '';
+
+// ---------- GitHub ----------
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+async function gh(method, path, body) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    method, cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (r.status === 404 && method === 'GET') return null;
+  if (!r.ok) { const t = await r.text(); throw new Error(r.status + ' ' + t.slice(0, 160)); }
+  return r.json();
+}
+async function readFile(path) {
+  const r = await gh('GET', '/contents/' + path);
+  if (!r) return { data: null, sha: null };
+  return { data: JSON.parse(b64d(r.content)), sha: r.sha };
+}
+async function writeFile(path, data, sha, msg) {
+  const r = await gh('PUT', '/contents/' + path, { message: msg, content: b64e(JSON.stringify(data, null, 2) + '\n'), sha: sha || undefined });
+  return r.content.sha;
+}
+
+// ---------- estado ----------
+let users = null, usersSha = null;           // nivel/usuarios.json
+let cur = null;                               // slug del usuario seleccionado
+let cat = null, catSha = null;               // catálogo del usuario seleccionado
+let dirtyUsers = false, dirtyCat = false;
+let tab = 'retos';
+
+const emptyCat = () => ({ habilidades: [], retos: [], logros: [], recompensas: [] });
+
+async function start() {
+  if (!REPO || !TOKEN) return renderLogin();
+  app('<div class="empty">Cargando…</div>');
+  try {
+    await gh('GET', '');
+    const f = await readFile('nivel/usuarios.json');
+    if (f.data) { users = f.data; usersSha = f.sha; }
+    else { users = { usuarios: [{ nombre: 'Oriol', rol: 'admin' }, { nombre: 'Oscar', rol: 'jugador' }] }; usersSha = null; dirtyUsers = true; }
+    users.usuarios = users.usuarios || [];
+    render();
+    if (users.usuarios.length) selectUser(slug(users.usuarios[0].nombre));
+  } catch (e) {
+    renderLogin(/401|403/.test(e.message) ? 'El token no es válido o no tiene permiso sobre ese repositorio.' : /404/.test(e.message) ? 'No encuentro el repositorio ' + REPO + '.' : 'Error: ' + e.message);
+  }
+}
+
+function renderLogin(err) {
+  app(`<h1>Nivel</h1><div class="big">Panel de administración</div>
+    <div class="hint">Para guardar cambios hace falta tu token de GitHub (se guarda solo en este navegador).</div>
+    <label>Repositorio</label><input id="l_repo" value="${esc(REPO)}" placeholder="usuario/nivel">
+    <label>Token de GitHub</label><input id="l_tok" type="password" value="${esc(TOKEN)}" placeholder="github_pat_…">
+    ${err ? `<div class="hint" style="color:var(--bad)">${esc(err)}</div>` : ''}
+    <div class="actions"><button class="btn" onclick="login()">Entrar</button></div>`);
+}
+function login() {
+  REPO = document.getElementById('l_repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+  TOKEN = document.getElementById('l_tok').value.trim();
+  store.set('nivel_repo', REPO); store.set('nivel_token', TOKEN);
+  start();
+}
+function logout() { store.del('nivel_token'); TOKEN = ''; renderLogin(); }
+
+async function selectUser(s) {
+  if (dirtyCat && !confirm('Hay cambios sin guardar de este usuario. ¿Descartarlos?')) return;
+  cur = s; cat = null; dirtyCat = false; render();
+  try {
+    const f = await readFile('nivel/u/' + s + '.json');
+    cat = Object.assign(emptyCat(), f.data || {}); catSha = f.sha;
+  } catch (e) { toast('Error al cargar: ' + e.message); cat = emptyCat(); catSha = null; }
+  render();
+}
+
+// ---------- vista ----------
+function app(html) { document.getElementById('app').innerHTML = html; }
+function render() {
+  const u = users.usuarios.find(x => slug(x.nombre) === cur);
+  let h = `<h1>Nivel · Panel</h1><div class="hint" style="margin:0 4px">Código del grupo para la app: <code>${esc(REPO)}</code> · <a href="#" onclick="logout();return false">Salir</a></div>
+    <h2>Usuarios <button class="btn ghost sm" onclick="editUser()">+ Añadir</button></h2>` +
+    users.usuarios.map((x, i) => `<div class="item ${slug(x.nombre) === cur ? 'sel' : ''}">
+      <div class="body" onclick="selectUser('${slug(x.nombre)}')"><div class="name">${esc(x.nombre)}</div>
+      <div class="meta">${x.rol === 'admin' ? 'Administrador' : 'Jugador'}</div></div>
+      <button class="btn ghost sm" onclick="editUser(${i})">Editar</button></div>`).join('');
+  if (u) {
+    h += `<h2>${esc(u.nombre)}</h2><div class="tabs">
+      ${[['retos', 'Retos'], ['logros', 'Tienda'], ['recompensas', 'Premios'], ['habilidades', 'Habilidades']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';render()">${l}</button>`).join('')}</div>`;
+    if (!cat) h += '<div class="empty">Cargando…</div>';
+    else h += listView();
+  }
+  app(h);
+  document.getElementById('savebar').style.display = (dirtyUsers || dirtyCat) ? 'block' : 'none';
+}
+function repText(r) {
+  if (r.tipo !== 'repetido') return 'Único';
+  if (r.dias && r.dias.length) return r.dias.length === 7 ? 'Diario' : r.dias.map(d => DOWL[d]).join(', ');
+  return !r.cada || r.cada <= 1 ? 'Diario' : 'Cada ' + r.cada + ' días';
+}
+function listView() {
+  const add = `<button class="btn ghost sm" id="addbtn" onclick="editItem('${tab}')">+ Añadir</button>`;
+  if (tab === 'habilidades') {
+    return `<h2>Habilidades ${add}</h2>` + (cat.habilidades.length ? cat.habilidades.map((n, i) => `<div class="item"><div class="body" onclick="editItem('habilidades',${i})"><div class="name">${esc(n)}</div></div></div>`).join('')
+      : '<div class="empty">Sin habilidades. Las que uses en retos o logros se crean solas en la app.</div>');
+  }
+  const L = cat[tab], titles = { retos: 'Retos', logros: 'Tienda de logros', recompensas: 'Premios' };
+  const rows = L.map((x, i) => {
+    let meta;
+    if (tab === 'recompensas') meta = `<span class="g">${x.precio} ◆</span>`;
+    else meta = (tab === 'retos' ? repText(x) + ' · ' : '') + `+${x.xp} XP · <span class="g">+${x.monedas} ◆</span>` +
+      (tab === 'retos' && x.tipo === 'repetido' && x.castigo ? ` · <span class="pen">−${x.castigo} si falla</span>` : '') +
+      (x.habilidades && x.habilidades.length ? ' · ' + x.habilidades.map(esc).join(', ') : '');
+    return `<div class="item"><div class="body" onclick="editItem('${tab}',${i})"><div class="name">${esc(x.nombre)}</div><div class="meta">${meta}</div></div></div>`;
+  }).join('');
+  const emp = { retos: 'Sin retos. Añade misiones únicas o que se repitan.', logros: 'Sin logros. Son cosas que se pueden reclamar muchas veces (aprobar un examen…).', recompensas: 'Sin premios. Se compran con las monedas que gana.' };
+  return `<h2>${titles[tab]} ${add}</h2>` + (rows || `<div class="empty">${emp[tab]}</div>`);
+}
+
+// ---------- formularios ----------
+function openModal(h) { document.getElementById('modal').innerHTML = `<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet">${h}</div></div>`; }
+function closeModal() { document.getElementById('modal').innerHTML = ''; }
+const val = id => document.getElementById(id).value.trim();
+const num = (id, d) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) || n < 0 ? d : n; };
+const actions = (exists, saveFn, delFn) => `<div class="actions">${exists ? `<button class="btn bad" onclick="${delFn}">Borrar</button>` : '<button class="btn ghost" onclick="closeModal()">Cancelar</button>'}<button class="btn" onclick="${saveFn}">Aceptar</button></div>`;
+
+function editUser(i) {
+  const u = i !== undefined ? users.usuarios[i] : null;
+  openModal(`<h3>${u ? 'Editar usuario' : 'Nuevo usuario'}</h3>
+    <label>Nombre de usuario (el que pondrá en la app)</label><input id="f_n" value="${esc(u ? u.nombre : '')}" placeholder="Ej: Oscar">
+    <label>Permisos</label><select id="f_r"><option value="jugador" ${u && u.rol === 'admin' ? '' : 'selected'}>Jugador (solo juega)</option><option value="admin" ${u && u.rol === 'admin' ? 'selected' : ''}>Administrador (juega y puede editar)</option></select>
+    ${u ? '<div class="hint">Si cambias el nombre, su app dejará de encontrarlo hasta que ponga el nuevo.</div>' : ''}
+    ${actions(!!u, `saveUser(${u ? i : -1})`, `delUser(${i})`)}`);
+}
+function saveUser(i) {
+  const nombre = val('f_n'), rol = document.getElementById('f_r').value;
+  if (!nombre) return;
+  if (users.usuarios.some((x, j) => j !== i && slug(x.nombre) === slug(nombre))) return toast('Ya existe un usuario con ese nombre');
+  if (i >= 0) users.usuarios[i] = { nombre, rol }; else users.usuarios.push({ nombre, rol });
+  dirtyUsers = true; closeModal(); render();
+  if (i < 0) selectUser(slug(nombre));
+}
+function delUser(i) {
+  if (!confirm('¿Quitar a ' + users.usuarios[i].nombre + '? Su app dejará de recibir cambios (su archivo de misiones no se borra).')) return;
+  users.usuarios.splice(i, 1); dirtyUsers = true; closeModal(); render();
+}
+
+let form = {};
+function editItem(kind, i) {
+  const x = i !== undefined ? cat[kind][i] : null, ex = i !== undefined;
+  const skChips = () => cat.habilidades.length ? cat.habilidades.map(n => `<button class="chip" data-n="${esc(n)}" onclick="togSk(this)">${esc(n)}</button>`).join('') : '<div class="hint">No hay habilidades. Créalas en la pestaña Habilidades.</div>';
+  form = { kind, i, skills: x && x.habilidades ? [...x.habilidades] : [], tipo: x ? (x.tipo === 'repetido' ? 'repetido' : 'único') : 'único', mode: x && x.dias && x.dias.length ? 'week' : 'every', dias: x && x.dias ? [...x.dias] : [] };
+  if (kind === 'habilidades') {
+    openModal(`<h3>${ex ? 'Editar habilidad' : 'Nueva habilidad'}</h3><label>Nombre</label><input id="f_n" value="${esc(ex ? cat.habilidades[i] : '')}" placeholder="Ej: Estudio">
+      ${actions(ex, 'saveItem()', 'delItem()')}`);
+  } else if (kind === 'recompensas') {
+    openModal(`<h3>${ex ? 'Editar premio' : 'Nuevo premio'}</h3><label>Nombre</label><input id="f_n" value="${esc(x ? x.nombre : '')}" placeholder="Ej: 1 h de videojuegos">
+      <label>Precio ◆</label><input id="f_p" type="number" inputmode="numeric" value="${x ? x.precio : 50}">
+      ${actions(ex, 'saveItem()', 'delItem()')}`);
+  } else if (kind === 'logros') {
+    openModal(`<h3>${ex ? 'Editar logro' : 'Nuevo logro'}</h3><div class="hint">Se puede reclamar muchas veces; cada vez da la misma recompensa.</div>
+      <label>Nombre</label><input id="f_n" value="${esc(x ? x.nombre : '')}" placeholder="Ej: Aprobar un examen">
+      <div class="row"><div><label>XP</label><input id="f_xp" type="number" inputmode="numeric" value="${x ? x.xp : 50}"></div><div><label>Monedas ◆</label><input id="f_c" type="number" inputmode="numeric" value="${x ? x.monedas : 25}"></div></div>
+      <label>Habilidades que sube</label><div class="chips" id="f_sk">${skChips()}</div>
+      ${actions(ex, 'saveItem()', 'delItem()')}`);
+  } else {
+    openModal(`<h3>${ex ? 'Editar reto' : 'Nuevo reto'}</h3>
+      <label>Nombre</label><input id="f_n" value="${esc(x ? x.nombre : '')}" placeholder="Ej: Leer 20 minutos">
+      <label>Tipo</label><div class="seg" id="f_t"><button data-v="repetido" onclick="setTipo('repetido')">Repetido</button><button data-v="único" onclick="setTipo('único')">Único</button></div>
+      <div id="f_rep"><label>Cuándo se repite</label><div class="seg" id="f_m"><button data-v="every" onclick="setMode('every')">Cada X días</button><button data-v="week" onclick="setMode('week')">Días de la semana</button></div>
+        <div id="f_every" class="rowi" style="margin-top:12px">Cada <input id="f_cada" type="number" inputmode="numeric" min="1" value="${x && x.cada ? x.cada : 1}"> días <span class="hint" style="margin:0">(1 = diario)</span></div>
+        <div id="f_week" class="chips dow" style="margin-top:12px">${DOW.map(d => `<button class="chip" data-d="${d}" onclick="togDay('${d}')">${d}</button>`).join('')}</div>
+        <label>Castigo (XP que pierde si el día que toca no lo hace)</label><input id="f_pen" type="number" inputmode="numeric" value="${x && x.castigo !== undefined ? x.castigo : 10}"></div>
+      <div class="row"><div><label>XP</label><input id="f_xp" type="number" inputmode="numeric" value="${x ? x.xp : 20}"></div><div><label>Monedas ◆</label><input id="f_c" type="number" inputmode="numeric" value="${x ? x.monedas : 10}"></div></div>
+      <label>Habilidades que sube</label><div class="chips" id="f_sk">${skChips()}</div>
+      ${ex ? '<div class="hint">Si cambias el nombre, en su app se borra el reto antiguo y aparece uno nuevo.</div>' : ''}
+      ${actions(ex, 'saveItem()', 'delItem()')}`);
+    setTipo(form.tipo); setMode(form.mode);
+  }
+  paintSk();
+}
+function setTipo(t) { form.tipo = t; document.querySelectorAll('#f_t button').forEach(b => b.classList.toggle('on', b.dataset.v === t)); document.getElementById('f_rep').style.display = t === 'repetido' ? 'block' : 'none'; }
+function setMode(m) { form.mode = m; document.querySelectorAll('#f_m button').forEach(b => b.classList.toggle('on', b.dataset.v === m)); document.getElementById('f_every').style.display = m === 'every' ? 'flex' : 'none'; document.getElementById('f_week').style.display = m === 'week' ? 'flex' : 'none'; paintDays(); }
+function togDay(d) { form.dias = form.dias.includes(d) ? form.dias.filter(x => x !== d) : [...form.dias, d]; paintDays(); }
+function paintDays() { document.querySelectorAll('#f_week .chip').forEach(b => b.classList.toggle('on', form.dias.includes(b.dataset.d))); }
+function togSk(el) { const n = el.dataset.n; form.skills = form.skills.includes(n) ? form.skills.filter(x => x !== n) : [...form.skills, n]; paintSk(); }
+function paintSk() { document.querySelectorAll('#f_sk .chip').forEach(b => b.classList.toggle('on', form.skills.includes(b.dataset.n))); }
+
+function saveItem() {
+  const { kind, i } = form, nombre = val('f_n');
+  if (!nombre) return;
+  const list = cat[kind];
+  const clash = kind === 'habilidades' ? list.some((n, j) => j !== i && norm(n) === norm(nombre)) : list.some((x, j) => j !== i && norm(x.nombre) === norm(nombre));
+  if (clash) return toast('Ya hay uno con ese nombre');
+  let item;
+  if (kind === 'habilidades') {
+    const old = i !== undefined ? list[i] : null;
+    if (old && old !== nombre) ['retos', 'logros'].forEach(k => cat[k].forEach(x => { if (x.habilidades) x.habilidades = x.habilidades.map(h => h === old ? nombre : h); }));
+    item = nombre;
+  } else if (kind === 'recompensas') item = { nombre, precio: num('f_p', 50) };
+  else if (kind === 'logros') item = { nombre, xp: num('f_xp', 50), monedas: num('f_c', 25), habilidades: form.skills };
+  else {
+    item = { nombre, tipo: form.tipo, xp: num('f_xp', 20), monedas: num('f_c', 10), habilidades: form.skills };
+    if (form.tipo === 'repetido') {
+      if (form.mode === 'week') { if (!form.dias.length) return toast('Elige al menos un día'); item.dias = DOW.filter(d => form.dias.includes(d)); }
+      else item.cada = Math.max(1, num('f_cada', 1));
+      item.castigo = num('f_pen', 0);
+    }
+  }
+  if (i !== undefined) list[i] = item; else list.push(item);
+  dirtyCat = true; closeModal(); render();
+}
+function delItem() {
+  const { kind, i } = form;
+  if (kind === 'habilidades') { const n = cat.habilidades[i]; ['retos', 'logros'].forEach(k => cat[k].forEach(x => { if (x.habilidades) x.habilidades = x.habilidades.filter(h => h !== n); })); }
+  cat[kind].splice(i, 1); dirtyCat = true; closeModal(); render();
+}
+
+// ---------- guardar ----------
+async function saveAll() {
+  const btn = document.getElementById('savebtn'); btn.disabled = true;
+  try {
+    if (dirtyUsers) { usersSha = await writeFile('nivel/usuarios.json', users, usersSha, 'Usuarios de Nivel'); dirtyUsers = false; }
+    if (dirtyCat && cur) {
+      const u = users.usuarios.find(x => slug(x.nombre) === cur);
+      const data = Object.assign({ usuario: u ? u.nombre : cur, actualizado: new Date().toISOString() }, cat);
+      catSha = await writeFile('nivel/u/' + cur + '.json', data, catSha, 'Misiones de ' + (u ? u.nombre : cur));
+      dirtyCat = false;
+    }
+    toast('Guardado. Llega a la app en 1-5 min.');
+  } catch (e) {
+    toast(/409|sha/.test(e.message) ? 'Alguien cambió el archivo a la vez. Recarga la página.' : 'Error al guardar: ' + e.message.slice(0, 80));
+  }
+  btn.disabled = false; render();
+}
+function discard() { dirtyUsers = false; dirtyCat = false; start(); }
+window.addEventListener('beforeunload', e => { if (dirtyUsers || dirtyCat) { e.preventDefault(); e.returnValue = ''; } });
+
+let tt;
+function toast(m) {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = m; el.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => el.style.opacity = 0, 2600);
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "usuarios": [
+    { "nombre": "Oriol", "rol": "admin" },
+    { "nombre": "Oscar", "rol": "jugador" }
+  ]
+}

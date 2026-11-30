@@ -53,5 +53,12 @@
       "nombre": "uso de tecnología recreativa semanal",
       "precio": 50
     }
+  ],
+  "comandos": [
+    {
+      "id": "mx3ktakb-0",
+      "fecha": "2026-11-30T18:03:04.763Z",
+      "tipo": "borrar_historial"
+    }
   ]
 }

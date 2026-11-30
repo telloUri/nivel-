@@ -30,6 +30,13 @@
       "habilidades": [],
       "cada": 1,
       "castigo": 0
+    },
+    {
+      "nombre": "venta de tiempo x monedas",
+      "tipo": "único",
+      "xp": 20,
+      "monedas": 70,
+      "habilidades": []
     }
   ],
   "logros": [

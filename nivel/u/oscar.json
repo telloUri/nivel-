@@ -5,7 +5,24 @@
     "estudios",
     "cultura"
   ],
-  "retos": [],
+  "retos": [
+    {
+      "nombre": "estudiar 30 min",
+      "tipo": "repetido",
+      "xp": 10,
+      "monedas": 5,
+      "habilidades": [
+        "estudios"
+      ],
+      "dias": [
+        "L",
+        "M",
+        "X",
+        "J"
+      ],
+      "castigo": 10
+    }
+  ],
   "logros": [
     {
       "nombre": "1 punto por encima del 7",

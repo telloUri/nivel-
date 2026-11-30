@@ -61,6 +61,10 @@
     {
       "nombre": "uso de tecnología recreativa semanal",
       "precio": 50
+    },
+    {
+      "nombre": "menú McDonald's",
+      "precio": 250
     }
   ],
   "comandos": [

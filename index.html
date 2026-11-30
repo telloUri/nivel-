@@ -106,7 +106,7 @@ let cat = null, catSha = null;               // catálogo del usuario selecciona
 let dirtyUsers = false, dirtyCat = false;
 let tab = 'retos';
 
-const emptyCat = () => ({ habilidades: [], retos: [], logros: [], recompensas: [] });
+const emptyCat = () => ({ habilidades: [], retos: [], logros: [], recompensas: [], comandos: [] });
 
 async function start() {
   if (!REPO || !TOKEN) return renderLogin();
@@ -162,7 +162,7 @@ function render() {
       <button class="btn ghost sm" onclick="editUser(${i})">Editar</button></div>`).join('');
   if (u) {
     h += `<h2>${esc(u.nombre)}</h2><div class="tabs">
-      ${[['retos', 'Retos'], ['logros', 'Tienda'], ['recompensas', 'Premios'], ['habilidades', 'Habilidades']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';render()">${l}</button>`).join('')}</div>`;
+      ${[['retos', 'Retos'], ['logros', 'Tienda'], ['recompensas', 'Premios'], ['habilidades', 'Habilidades'], ['cuenta', 'Cuenta']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';render()">${l}</button>`).join('')}</div>`;
     if (!cat) h += '<div class="empty">Cargando…</div>';
     else h += listView();
   }
@@ -174,7 +174,38 @@ function repText(r) {
   if (r.dias && r.dias.length) return r.dias.length === 7 ? 'Diario' : r.dias.map(d => DOWL[d]).join(', ');
   return !r.cada || r.cada <= 1 ? 'Diario' : 'Cada ' + r.cada + ' días';
 }
+const CMDTXT = c => c.tipo === 'xp' ? 'Poner XP a ' + c.valor : c.tipo === 'monedas' ? 'Poner monedas a ' + c.valor : c.tipo === 'reset_niveles' ? 'Restablecer niveles' : c.tipo === 'borrar_historial' ? 'Borrar historial' : c.tipo;
+function cuentaView() {
+  const cmds = (cat.comandos || []).slice().reverse();
+  return `<h2>Ajustar cuenta</h2>
+    <div class="hint" style="margin:0 4px 6px">Se aplica en su app la próxima vez que se sincronice (al abrirla). Deja en blanco lo que no quieras cambiar.</div>
+    <div class="row"><div><label>Poner XP a</label><input id="k_xp" type="number" placeholder="sin cambios"></div>
+      <div><label>Poner monedas a</label><input id="k_c" type="number" placeholder="sin cambios"></div></div>
+    <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--txt)"><input id="k_reset" type="checkbox" style="width:auto"> Restablecer niveles (XP y habilidades a 0)</label>
+    <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--txt)"><input id="k_hist" type="checkbox" style="width:auto"> Borrar historial</label>
+    <div class="actions"><button class="btn" onclick="sendCmds()">Aplicar y guardar</button></div>
+    <h2>Ajustes enviados</h2>` + (cmds.length ? cmds.map(c => `<div class="item"><div class="body"><div class="name">${esc(CMDTXT(c))}</div><div class="meta">${new Date(c.fecha).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div></div>`).join('')
+      : '<div class="empty">Aún no has enviado ningún ajuste.</div>');
+}
+async function sendCmds() {
+  const xs = document.getElementById('k_xp').value.trim(), cs = document.getElementById('k_c').value.trim();
+  const reset = document.getElementById('k_reset').checked, hist = document.getElementById('k_hist').checked;
+  const now = new Date().toISOString(), base = Date.now().toString(36);
+  const list = [];
+  // orden: primero restablecer, luego fijar valores, al final el historial
+  if (reset) list.push({ tipo: 'reset_niveles' });
+  if (xs !== '' && !isNaN(parseInt(xs, 10))) list.push({ tipo: 'xp', valor: Math.max(0, parseInt(xs, 10)) });
+  if (cs !== '' && !isNaN(parseInt(cs, 10))) list.push({ tipo: 'monedas', valor: parseInt(cs, 10) });
+  if (hist) list.push({ tipo: 'borrar_historial' });
+  if (!list.length) return toast('No has puesto ningún cambio');
+  const u = users.usuarios.find(x => slug(x.nombre) === cur);
+  if (!confirm('¿Aplicar a ' + (u ? u.nombre : cur) + '?\n\n' + list.map(CMDTXT).join('\n'))) return;
+  cat.comandos = (cat.comandos || []).concat(list.map((c, i) => Object.assign({ id: base + '-' + i, fecha: now }, c))).slice(-30);
+  dirtyCat = true;
+  await saveAll();
+}
 function listView() {
+  if (tab === 'cuenta') return cuentaView();
   const add = `<button class="btn ghost sm" id="addbtn" onclick="editItem('${tab}')">+ Añadir</button>`;
   if (tab === 'habilidades') {
     return `<h2>Habilidades ${add}</h2>` + (cat.habilidades.length ? cat.habilidades.map((n, i) => `<div class="item"><div class="body" onclick="editItem('habilidades',${i})"><div class="name">${esc(n)}</div></div></div>`).join('')

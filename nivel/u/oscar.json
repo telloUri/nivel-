@@ -32,6 +32,15 @@
       ],
       "cada": 1,
       "castigo": 0
+    },
+    {
+      "nombre": "estudiar para examen miercoles",
+      "tipo": "único",
+      "xp": 30,
+      "monedas": 0,
+      "habilidades": [
+        "estudios"
+      ]
     }
   ],
   "logros": [],

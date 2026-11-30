@@ -32,6 +32,13 @@
       ],
       "cada": 1,
       "castigo": 0
+    },
+    {
+      "nombre": "ducha",
+      "tipo": "único",
+      "xp": 0,
+      "monedas": 0,
+      "habilidades": []
     }
   ],
   "logros": [],

@@ -1,7 +1,10 @@
 {
   "usuario": "Oscar",
   "actualizado": "2026-11-30T16:45:27.027Z",
-  "habilidades": [],
+  "habilidades": [
+    "estudios",
+    "cultura"
+  ],
   "retos": [],
   "logros": [
     {

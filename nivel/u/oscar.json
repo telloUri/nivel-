@@ -28,6 +28,10 @@
     {
       "nombre": "10 min más por la noche",
       "precio": 30
+    },
+    {
+      "nombre": "uso de tecnología semanal",
+      "precio": 40
     }
   ]
 }

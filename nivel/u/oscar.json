@@ -65,6 +65,10 @@
     {
       "nombre": "menú McDonald's",
       "precio": 300
+    },
+    {
+      "nombre": "dejar de leer",
+      "precio": 10000
     }
   ],
   "comandos": [

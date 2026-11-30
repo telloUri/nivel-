@@ -65,6 +65,7 @@ const DOW = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DOWL = { L: 'lun', M: 'mar', X: 'mié', J: 'jue', V: 'vie', S: 'sáb', D: 'dom' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const sg = n => (n < 0 ? '−' + Math.abs(n) : '+' + n);
 const norm = s => String(s || '').trim().toLowerCase();
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 
@@ -183,8 +184,8 @@ function listView() {
   const rows = L.map((x, i) => {
     let meta;
     if (tab === 'recompensas') meta = `<span class="g">${x.precio} ◆</span>`;
-    else meta = (tab === 'retos' ? repText(x) + ' · ' : '') + `+${x.xp} XP · <span class="g">+${x.monedas} ◆</span>` +
-      (tab === 'retos' && x.tipo === 'repetido' && x.castigo ? ` · <span class="pen">−${x.castigo} si falla</span>` : '') +
+    else meta = (tab === 'retos' ? repText(x) + ' · ' : '') + `${sg(x.xp)} XP · <span class="g">${sg(x.monedas)} ◆</span>` +
+      (tab === 'retos' && x.tipo === 'repetido' && x.castigo ? ` · <span class="pen">${sg(-x.castigo)} si falla</span>` : '') +
       (x.habilidades && x.habilidades.length ? ' · ' + x.habilidades.map(esc).join(', ') : '');
     return `<div class="item"><div class="body" onclick="editItem('${tab}',${i})"><div class="name">${esc(x.nombre)}</div><div class="meta">${meta}</div></div></div>`;
   }).join('');
@@ -196,7 +197,7 @@ function listView() {
 function openModal(h) { document.getElementById('modal').innerHTML = `<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet">${h}</div></div>`; }
 function closeModal() { document.getElementById('modal').innerHTML = ''; }
 const val = id => document.getElementById(id).value.trim();
-const num = (id, d) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) || n < 0 ? d : n; };
+const num = (id, d) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? d : n; };
 const actions = (exists, saveFn, delFn) => `<div class="actions">${exists ? `<button class="btn bad" onclick="${delFn}">Borrar</button>` : '<button class="btn ghost" onclick="closeModal()">Cancelar</button>'}<button class="btn" onclick="${saveFn}">Aceptar</button></div>`;
 
 function editUser(i) {
@@ -230,12 +231,12 @@ function editItem(kind, i) {
       ${actions(ex, 'saveItem()', 'delItem()')}`);
   } else if (kind === 'recompensas') {
     openModal(`<h3>${ex ? 'Editar premio' : 'Nuevo premio'}</h3><label>Nombre</label><input id="f_n" value="${esc(x ? x.nombre : '')}" placeholder="Ej: 1 h de videojuegos">
-      <label>Precio ◆</label><input id="f_p" type="number" inputmode="numeric" value="${x ? x.precio : 50}">
+      <label>Precio ◆</label><input id="f_p" type="number" value="${x ? x.precio : 50}">
       ${actions(ex, 'saveItem()', 'delItem()')}`);
   } else if (kind === 'logros') {
     openModal(`<h3>${ex ? 'Editar logro' : 'Nuevo logro'}</h3><div class="hint">Se puede reclamar muchas veces; cada vez da la misma recompensa.</div>
       <label>Nombre</label><input id="f_n" value="${esc(x ? x.nombre : '')}" placeholder="Ej: Aprobar un examen">
-      <div class="row"><div><label>XP</label><input id="f_xp" type="number" inputmode="numeric" value="${x ? x.xp : 50}"></div><div><label>Monedas ◆</label><input id="f_c" type="number" inputmode="numeric" value="${x ? x.monedas : 25}"></div></div>
+      <div class="row"><div><label>XP</label><input id="f_xp" type="number" value="${x ? x.xp : 50}"></div><div><label>Monedas ◆</label><input id="f_c" type="number" value="${x ? x.monedas : 25}"></div></div>
       <label>Habilidades que sube</label><div class="chips" id="f_sk">${skChips()}</div>
       ${actions(ex, 'saveItem()', 'delItem()')}`);
   } else {
@@ -245,8 +246,8 @@ function editItem(kind, i) {
       <div id="f_rep"><label>Cuándo se repite</label><div class="seg" id="f_m"><button data-v="every" onclick="setMode('every')">Cada X días</button><button data-v="week" onclick="setMode('week')">Días de la semana</button></div>
         <div id="f_every" class="rowi" style="margin-top:12px">Cada <input id="f_cada" type="number" inputmode="numeric" min="1" value="${x && x.cada ? x.cada : 1}"> días <span class="hint" style="margin:0">(1 = diario)</span></div>
         <div id="f_week" class="chips dow" style="margin-top:12px">${DOW.map(d => `<button class="chip" data-d="${d}" onclick="togDay('${d}')">${d}</button>`).join('')}</div>
-        <label>Castigo (XP que pierde si el día que toca no lo hace)</label><input id="f_pen" type="number" inputmode="numeric" value="${x && x.castigo !== undefined ? x.castigo : 10}"></div>
-      <div class="row"><div><label>XP</label><input id="f_xp" type="number" inputmode="numeric" value="${x ? x.xp : 20}"></div><div><label>Monedas ◆</label><input id="f_c" type="number" inputmode="numeric" value="${x ? x.monedas : 10}"></div></div>
+        <label>Castigo (XP que pierde si el día que toca no lo hace)</label><input id="f_pen" type="number" value="${x && x.castigo !== undefined ? x.castigo : 10}"></div>
+      <div class="row"><div><label>XP</label><input id="f_xp" type="number" value="${x ? x.xp : 20}"></div><div><label>Monedas ◆</label><input id="f_c" type="number" value="${x ? x.monedas : 10}"></div></div>
       <label>Habilidades que sube</label><div class="chips" id="f_sk">${skChips()}</div>
       ${ex ? '<div class="hint">Si cambias el nombre, en su app se borra el reto antiguo y aparece uno nuevo.</div>' : ''}
       ${actions(ex, 'saveItem()', 'delItem()')}`);

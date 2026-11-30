@@ -11,5 +11,10 @@
       "habilidades": []
     }
   ],
-  "recompensas": []
+  "recompensas": [
+    {
+      "nombre": "10 min más por la noche",
+      "precio": 30
+    }
+  ]
 }

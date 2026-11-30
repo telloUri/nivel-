@@ -31,14 +31,6 @@
       "habilidades": [
         "estudios"
       ]
-    },
-    {
-      "nombre": "leer 15 paginas",
-      "xp": 20,
-      "monedas": 10,
-      "habilidades": [
-        "cultura"
-      ]
     }
   ],
   "recompensas": [

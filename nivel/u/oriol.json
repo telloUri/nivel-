@@ -1,0 +1,27 @@
+{
+  "usuario": "Oriol",
+  "actualizado": "2026-11-30T18:02:45.193Z",
+  "habilidades": [],
+  "retos": [],
+  "logros": [],
+  "recompensas": [],
+  "comandos": [
+    {
+      "id": "mx3kst14-0",
+      "fecha": "2026-11-30T18:02:42.031Z",
+      "tipo": "reset_niveles"
+    },
+    {
+      "id": "mx3kst14-1",
+      "fecha": "2026-11-30T18:02:42.031Z",
+      "tipo": "xp",
+      "valor": 30
+    },
+    {
+      "id": "mx3kst14-2",
+      "fecha": "2026-11-30T18:02:42.031Z",
+      "tipo": "monedas",
+      "valor": 30
+    }
+  ]
+}

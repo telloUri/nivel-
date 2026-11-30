@@ -34,16 +34,7 @@
       "castigo": 0
     }
   ],
-  "logros": [
-    {
-      "nombre": "1 punto por encima del 7",
-      "xp": 20,
-      "monedas": 10,
-      "habilidades": [
-        "estudios"
-      ]
-    }
-  ],
+  "logros": [],
   "recompensas": [
     {
       "nombre": "10 min más por la noche",

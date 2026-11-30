@@ -21,6 +21,15 @@
         "J"
       ],
       "castigo": 10
+    },
+    {
+      "nombre": "leer 15 paginas",
+      "tipo": "repetido",
+      "xp": 20,
+      "monedas": 10,
+      "habilidades": [],
+      "cada": 1,
+      "castigo": 0
     }
   ],
   "logros": [

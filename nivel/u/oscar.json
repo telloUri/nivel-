@@ -9,6 +9,13 @@
       "xp": 20,
       "monedas": 10,
       "habilidades": []
+    },
+    {
+      "nombre": "prueba 2",
+      "tipo": "único",
+      "xp": 0,
+      "monedas": 0,
+      "habilidades": []
     }
   ],
   "logros": [],

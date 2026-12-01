@@ -216,7 +216,7 @@ function listView() {
   const rows = L.map((x, i) => {
     let meta;
     if (tab === 'recompensas') meta = `<span class="g">${x.precio} ◆</span>`;
-    else meta = (tab === 'retos' ? repText(x) + (x.fecha ? ' · para el ' + x.fecha.slice(8) + '/' + x.fecha.slice(5, 7) : '') + (x.aviso ? ' · ⏰ ' + x.aviso : '') + ' · ' : '') + `${sg(x.xp)} XP · <span class="g">${sg(x.monedas)} ◆</span>` +
+    else meta = (tab === 'retos' ? repText(x) + (x.fecha ? ' · para el ' + x.fecha.slice(8) + '/' + x.fecha.slice(5, 7) + (x.hora ? ' a las ' + x.hora : '') : '') + ((x.avisos && x.avisos.length) ? ' · ⏰ ' + x.avisos.map(avTxt).join(', ') : (x.aviso ? ' · ⏰ ' + x.aviso : '')) + ' · ' : '') + `${sg(x.xp)} XP · <span class="g">${sg(x.monedas)} ◆</span>` +
       (tab === 'retos' && x.castigo ? ` · <span class="pen">${sg(-x.castigo)} si falla</span>` : '') +
       (x.habilidades && x.habilidades.length ? ' · ' + x.habilidades.map(esc).join(', ') : '');
     return `<div class="item"><div class="body" onclick="editItem('${tab}',${i})"><div class="name">${esc(x.nombre)}</div><div class="meta">${meta}</div></div></div>`;
@@ -257,7 +257,7 @@ let form = {};
 function editItem(kind, i) {
   const x = i !== undefined ? cat[kind][i] : null, ex = i !== undefined;
   const skChips = () => cat.habilidades.length ? cat.habilidades.map(n => `<button class="chip" data-n="${esc(n)}" onclick="togSk(this)">${esc(n)}</button>`).join('') : '<div class="hint">No hay habilidades. Créalas en la pestaña Habilidades.</div>';
-  form = { kind, i, skills: x && x.habilidades ? [...x.habilidades] : [], tipo: x ? (x.tipo === 'repetido' ? 'repetido' : 'único') : 'único', mode: x && x.dias && x.dias.length ? 'week' : 'every', dias: x && x.dias ? [...x.dias] : [] };
+  form = { avisos: x ? (Array.isArray(x.avisos) ? [...x.avisos] : (x.aviso ? [x.aviso] : [])) : [], kind, i, skills: x && x.habilidades ? [...x.habilidades] : [], tipo: x ? (x.tipo === 'repetido' ? 'repetido' : 'único') : 'único', mode: x && x.dias && x.dias.length ? 'week' : 'every', dias: x && x.dias ? [...x.dias] : [] };
   if (kind === 'habilidades') {
     openModal(`<h3>${ex ? 'Editar habilidad' : 'Nueva habilidad'}</h3><label>Nombre</label><input id="f_n" value="${esc(ex ? cat.habilidades[i] : '')}" placeholder="Ej: Estudio">
       ${actions(ex, 'saveItem()', 'delItem()')}`);
@@ -279,17 +279,34 @@ function editItem(kind, i) {
         <div id="f_every" class="rowi" style="margin-top:12px">Cada <input id="f_cada" type="number" inputmode="numeric" min="1" value="${x && x.cada ? x.cada : 1}"> días <span class="hint" style="margin:0">(1 = diario)</span></div>
         <div id="f_week" class="chips dow" style="margin-top:12px">${DOW.map(d => `<button class="chip" data-d="${d}" onclick="togDay('${d}')">${d}</button>`).join('')}</div>
         </div>
-      <div id="f_datew"><label>Fecha límite (opcional)</label><input id="f_fecha" type="date" value="${x && x.fecha ? x.fecha : ''}"></div>
+      <div id="f_datew"><label>Fecha límite (opcional)</label><div class="rowi"><input id="f_fecha" type="date" value="${x && x.fecha ? x.fecha : ''}" style="flex:1;width:auto;text-align:left"><input id="f_hora" type="time" value="${x && x.hora ? x.hora : ''}" style="width:135px;text-align:left"></div>
+        <div class="hint">La hora es opcional: sin hora, vence al acabar el día.</div></div>
       <label id="f_penl">Castigo</label><input id="f_pen" type="number" value="${x && x.castigo !== undefined ? x.castigo : 10}">
-      <label>Recordatorio (opcional)</label><div class="rowi"><input id="f_aviso" type="time" value="${x && x.aviso ? x.aviso : ''}" style="width:140px;text-align:left"><button class="btn ghost sm" onclick="document.getElementById('f_aviso').value=''">Quitar</button></div>
-      <div class="hint">Le llega una notificación al móvil a esa hora mientras el reto esté pendiente.</div>
+      <label>Recordatorios (opcional)</label><div class="chips" id="f_avs"></div>
+      <div class="rowi" style="margin-top:8px"><input id="f_at" type="time" style="width:120px;text-align:left"><input id="f_ad" type="date" style="flex:1;width:auto;text-align:left"><button class="btn ghost sm" onclick="addAv()">Añadir</button></div>
+      <div class="hint">Pon una hora y, si quieres, un día. Sin día: avisa a esa hora mientras el reto esté pendiente (los repetidos, los días que tocan). Con día: solo ese día a esa hora.</div>
       <div class="row"><div><label>XP</label><input id="f_xp" type="number" value="${x ? x.xp : 20}"></div><div><label>Monedas ◆</label><input id="f_c" type="number" value="${x ? x.monedas : 10}"></div></div>
       <label>Habilidades que sube</label><div class="chips" id="f_sk">${skChips()}</div>
       ${ex ? '<div class="hint">Si cambias el nombre, en su app se borra el reto antiguo y aparece uno nuevo.</div>' : ''}
       ${actions(ex, 'saveItem()', 'delItem()')}`);
-    setTipo(form.tipo); setMode(form.mode);
+    setTipo(form.tipo); setMode(form.mode); paintAv();
   }
   paintSk();
+}
+const avTxt = a => { const m = String(a).match(/^(\d{4})-(\d{2})-(\d{2}) (.+)$/); return m ? m[3] + '/' + m[2] + ' ' + m[4] : a; };
+function addAv() {
+  const t = document.getElementById('f_at').value, d = document.getElementById('f_ad').value;
+  if (!t) return toast('Pon una hora');
+  const a = d ? d + ' ' + t : t;
+  if (!form.avisos.includes(a)) form.avisos.push(a);
+  form.avisos.sort((a, b) => (a.length - b.length) || a.localeCompare(b));
+  document.getElementById('f_at').value = ''; document.getElementById('f_ad').value = '';
+  paintAv();
+}
+function delAv(i) { form.avisos.splice(i, 1); paintAv(); }
+function paintAv() {
+  const el = document.getElementById('f_avs'); if (!el) return;
+  el.innerHTML = form.avisos.length ? form.avisos.map((a, i) => `<button class="chip on" onclick="delAv(${i})">⏰ ${esc(avTxt(a))} ✕</button>`).join('') : '<div class="hint" style="margin:0">Sin recordatorios.</div>';
 }
 function setTipo(t) {
   form.tipo = t; document.querySelectorAll('#f_t button').forEach(b => b.classList.toggle('on', b.dataset.v === t));
@@ -325,9 +342,11 @@ function saveItem() {
     } else {
       const f = document.getElementById('f_fecha').value;
       item.fecha = f || null;
+      item.hora = f ? (document.getElementById('f_hora').value || null) : null;
       item.castigo = f ? num('f_pen', 0) : 0;
     }
-    item.aviso = document.getElementById('f_aviso').value || null;
+    if (document.getElementById('f_at').value) addAv();
+    item.avisos = form.avisos.slice();
   }
   if (i !== undefined) list[i] = item; else list.push(item);
   dirtyCat = true; closeModal(); render();

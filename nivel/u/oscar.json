@@ -41,15 +41,6 @@
       "habilidades": [
         "estudios"
       ]
-    },
-    {
-      "nombre": "deberes mates",
-      "tipo": "único",
-      "xp": 10,
-      "monedas": 0,
-      "habilidades": [
-        "estudios"
-      ]
     }
   ],
   "logros": [],

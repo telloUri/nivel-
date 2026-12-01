@@ -50,6 +50,19 @@
       "habilidades": [
         "estudios"
       ]
+    },
+    {
+      "nombre": "perdida",
+      "tipo": "único",
+      "xp": -40,
+      "monedas": -20,
+      "habilidades": [
+        "estudios"
+      ],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "avisos": []
     }
   ],
   "logros": [],

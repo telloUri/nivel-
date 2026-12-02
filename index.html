@@ -172,8 +172,8 @@ function render() {
 }
 function repText(r) {
   if (r.tipo !== 'repetido') return 'Único';
-  if (r.dias && r.dias.length) return r.dias.length === 7 ? 'Diario' : r.dias.map(d => DOWL[d]).join(', ');
-  return !r.cada || r.cada <= 1 ? 'Diario' : 'Cada ' + r.cada + ' días';
+  if (r.dias && r.dias.length) return (r.dias.length === 7 ? 'Diario' : r.dias.map(d => DOWL[d]).join(', ')) + (r.hora ? ' antes de las ' + r.hora : '');
+  return (!r.cada || r.cada <= 1 ? 'Diario' : 'Cada ' + r.cada + ' días') + (r.hora ? ' antes de las ' + r.hora : '');
 }
 const CMDTXT = c => c.tipo === 'xp' ? 'Poner XP a ' + c.valor : c.tipo === 'monedas' ? 'Poner monedas a ' + c.valor : c.tipo === 'reset_niveles' ? 'Restablecer niveles' : c.tipo === 'borrar_historial' ? 'Borrar historial' : c.tipo;
 function cuentaView() {
@@ -278,6 +278,8 @@ function editItem(kind, i) {
       <div id="f_rep"><label>Cuándo se repite</label><div class="seg" id="f_m"><button data-v="every" onclick="setMode('every')">Cada X días</button><button data-v="week" onclick="setMode('week')">Días de la semana</button></div>
         <div id="f_every" class="rowi" style="margin-top:12px">Cada <input id="f_cada" type="number" inputmode="numeric" min="1" value="${x && x.cada ? x.cada : 1}"> días <span class="hint" style="margin:0">(1 = diario)</span></div>
         <div id="f_week" class="chips dow" style="margin-top:12px">${DOW.map(d => `<button class="chip" data-d="${d}" onclick="togDay('${d}')">${d}</button>`).join('')}</div>
+        <label>Hora límite (opcional)</label><input id="f_rhora" type="time" value="${x && x.tipo === 'repetido' && x.hora ? x.hora : ''}" style="width:135px;text-align:left">
+        <div class="hint">Si el día que toca no lo marca antes de esa hora, cuenta como fallado.</div>
         </div>
       <div id="f_datew"><label>Fecha límite (opcional)</label><div class="rowi"><input id="f_fecha" type="date" value="${x && x.fecha ? x.fecha : ''}" style="flex:1;width:auto;text-align:left"><input id="f_hora" type="time" value="${x && x.hora ? x.hora : ''}" style="width:135px;text-align:left"></div>
         <div class="hint">La hora es opcional: sin hora, vence al acabar el día.</div></div>
@@ -339,6 +341,7 @@ function saveItem() {
       if (form.mode === 'week') { if (!form.dias.length) return toast('Elige al menos un día'); item.dias = DOW.filter(d => form.dias.includes(d)); }
       else item.cada = Math.max(1, num('f_cada', 1));
       item.castigo = num('f_pen', 0);
+      item.hora = document.getElementById('f_rhora').value || null;
     } else {
       const f = document.getElementById('f_fecha').value;
       item.fecha = f || null;

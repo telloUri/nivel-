@@ -78,6 +78,10 @@
     {
       "nombre": "uso de tecnología recreativa semanal",
       "precio": 50
+    },
+    {
+      "nombre": "noche de videojuegos",
+      "precio": 150
     }
   ],
   "comandos": [

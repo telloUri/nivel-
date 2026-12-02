@@ -41,6 +41,19 @@
       "habilidades": [
         "estudios"
       ]
+    },
+    {
+      "nombre": "B1 en interlingua",
+      "tipo": "único",
+      "xp": 80,
+      "monedas": 30,
+      "habilidades": [
+        "cultura"
+      ],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "avisos": []
     }
   ],
   "logros": [],

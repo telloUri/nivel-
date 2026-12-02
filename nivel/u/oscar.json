@@ -70,7 +70,16 @@
       "avisos": []
     }
   ],
-  "logros": [],
+  "logros": [
+    {
+      "nombre": "problema del jutge",
+      "xp": 50,
+      "monedas": 20,
+      "habilidades": [
+        "ciencia"
+      ]
+    }
+  ],
   "recompensas": [
     {
       "nombre": "10 min más por la noche",

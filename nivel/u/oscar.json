@@ -35,34 +35,12 @@
       "castigo": 0
     },
     {
-      "nombre": "estudiar para examen miercoles",
-      "tipo": "único",
-      "xp": 30,
-      "monedas": 0,
-      "habilidades": [
-        "estudios"
-      ]
-    },
-    {
       "nombre": "B1 en interlingua",
       "tipo": "único",
       "xp": 100,
       "monedas": 50,
       "habilidades": [
         "cultura"
-      ],
-      "fecha": null,
-      "hora": null,
-      "castigo": 0,
-      "avisos": []
-    },
-    {
-      "nombre": "puntos en examen",
-      "tipo": "único",
-      "xp": 40,
-      "monedas": 20,
-      "habilidades": [
-        "estudios"
       ],
       "fecha": null,
       "hora": null,

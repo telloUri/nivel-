@@ -46,8 +46,8 @@
     {
       "nombre": "B1 en interlingua",
       "tipo": "único",
-      "xp": 80,
-      "monedas": 30,
+      "xp": 100,
+      "monedas": 50,
       "habilidades": [
         "cultura"
       ],

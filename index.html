@@ -179,7 +179,7 @@ const CMDTXT = c => c.tipo === 'xp' ? 'Poner XP a ' + c.valor : c.tipo === 'mone
 function cuentaView() {
   const cmds = (cat.comandos || []).slice().reverse();
   return `<h2>Ajustar cuenta</h2>
-    <div class="hint" style="margin:0 4px 6px">Se aplica en su app la próxima vez que se sincronice (al abrirla). Deja en blanco lo que no quieras cambiar.</div>
+    <div class="hint" style="margin:0 4px 6px">Se aplica en su app la próxima vez que se sincronice (al abrirla). Caduca a los 3 días: si no abre la app antes, no se aplica. Deja en blanco lo que no quieras cambiar.</div>
     <div class="row"><div><label>Poner XP a</label><input id="k_xp" type="number" placeholder="sin cambios"></div>
       <div><label>Poner monedas a</label><input id="k_c" type="number" placeholder="sin cambios"></div></div>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--txt)"><input id="k_reset" type="checkbox" style="width:auto"> Restablecer niveles (XP y habilidades a 0)</label>
@@ -367,6 +367,10 @@ async function saveAll() {
     if (dirtyUsers) { usersSha = await writeFile('nivel/usuarios.json', users, usersSha, 'Usuarios de Nivel'); dirtyUsers = false; }
     if (dirtyCat && cur) {
       const u = users.usuarios.find(x => slug(x.nombre) === cur);
+      // Los ajustes de cuenta caducan a los 3 días: si la app pierde la lista de ajustes ya aplicados,
+      // no vuelve a aplicar ajustes viejos (como "restablecer niveles") y no se borra el progreso.
+      const limite = Date.now() - 3 * 24 * 3600 * 1000;
+      cat.comandos = (cat.comandos || []).filter(c => new Date(c.fecha).getTime() > limite);
       const data = Object.assign({ usuario: u ? u.nombre : cur, actualizado: new Date().toISOString() }, cat);
       catSha = await writeFile('nivel/u/' + cur + '.json', data, catSha, 'Misiones de ' + (u ? u.nombre : cur));
       dirtyCat = false;

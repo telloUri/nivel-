@@ -80,6 +80,14 @@
       "habilidades": [
         "ciencia"
       ]
+    },
+    {
+      "nombre": "ejercicio jutge facil",
+      "xp": 30,
+      "monedas": 10,
+      "habilidades": [
+        "ciencia"
+      ]
     }
   ],
   "recompensas": [

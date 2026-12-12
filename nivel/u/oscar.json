@@ -59,19 +59,6 @@
       "avisos": []
     },
     {
-      "nombre": "leer de 10:30 a 11:30",
-      "tipo": "único",
-      "xp": 60,
-      "monedas": 30,
-      "habilidades": [
-        "cultura"
-      ],
-      "fecha": "2026-12-12",
-      "hora": "12:00",
-      "castigo": 20,
-      "avisos": []
-    },
-    {
       "nombre": "mimimi",
       "tipo": "único",
       "xp": 10,

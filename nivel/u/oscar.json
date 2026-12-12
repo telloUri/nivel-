@@ -70,6 +70,14 @@
     {
       "nombre": "noche de videojuegos",
       "precio": 200
+    },
+    {
+      "nombre": "comprar juego nuevo (20€ Max)",
+      "precio": 1000
+    },
+    {
+      "nombre": "menú McDonald's",
+      "precio": 600
     }
   ],
   "comandos": []

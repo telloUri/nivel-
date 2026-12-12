@@ -76,7 +76,9 @@
       "tipo": "único",
       "xp": 10,
       "monedas": 0,
-      "habilidades": [],
+      "habilidades": [
+        "cultura"
+      ],
       "fecha": null,
       "hora": null,
       "castigo": 0,

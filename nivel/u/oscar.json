@@ -74,7 +74,7 @@
   ],
   "logros": [
     {
-      "nombre": "problema del jutge",
+      "nombre": "problema del jutge difícil",
       "xp": 40,
       "monedas": 20,
       "habilidades": [
@@ -83,7 +83,7 @@
     },
     {
       "nombre": "ejercicio jutge facil",
-      "xp": 30,
+      "xp": 20,
       "monedas": 10,
       "habilidades": [
         "ciencia"

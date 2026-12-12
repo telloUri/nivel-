@@ -46,6 +46,17 @@
       "hora": null,
       "castigo": 0,
       "avisos": []
+    },
+    {
+      "nombre": "examen hapkido",
+      "tipo": "único",
+      "xp": 60,
+      "monedas": 30,
+      "habilidades": [],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "avisos": []
     }
   ],
   "logros": [

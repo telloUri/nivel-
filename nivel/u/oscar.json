@@ -70,6 +70,17 @@
       "hora": "12:00",
       "castigo": 20,
       "avisos": []
+    },
+    {
+      "nombre": "mimimi",
+      "tipo": "único",
+      "xp": 10,
+      "monedas": 0,
+      "habilidades": [],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "avisos": []
     }
   ],
   "logros": [

@@ -26,13 +26,15 @@
     {
       "nombre": "leer 15 paginas",
       "tipo": "repetido",
-      "xp": 20,
-      "monedas": 10,
+      "xp": 30,
+      "monedas": 20,
       "habilidades": [
         "cultura"
       ],
       "cada": 1,
-      "castigo": 0
+      "castigo": 0,
+      "hora": null,
+      "avisos": []
     },
     {
       "nombre": "B1 en interlingua",
@@ -97,7 +99,7 @@
     },
     {
       "nombre": "uso de tecnología recreativa semanal",
-      "precio": 50
+      "precio": 80
     },
     {
       "nombre": "noche de videojuegos",

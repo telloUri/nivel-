@@ -72,6 +72,19 @@
       "hora": null,
       "castigo": 0,
       "avisos": []
+    },
+    {
+      "nombre": "hacer 20 operaciones de raíces y potencias",
+      "tipo": "único",
+      "xp": 30,
+      "monedas": 10,
+      "habilidades": [
+        "estudios"
+      ],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "avisos": []
     }
   ],
   "logros": [

@@ -217,7 +217,7 @@ function listView() {
     let meta;
     if (tab === 'recompensas') meta = `<span class="g">${x.precio} ◆</span>`;
     else meta = (tab === 'retos' ? repText(x) + (x.fecha ? ' · para el ' + x.fecha.slice(8) + '/' + x.fecha.slice(5, 7) + (x.hora ? ' a las ' + x.hora : '') : '') + ((x.avisos && x.avisos.length) ? ' · ⏰ ' + x.avisos.map(avTxt).join(', ') : (x.aviso ? ' · ⏰ ' + x.aviso : '')) + ' · ' : '') + `${sg(x.xp)} XP · <span class="g">${sg(x.monedas)} ◆</span>` +
-      (tab === 'retos' && x.castigo ? ` · <span class="pen">${sg(-x.castigo)} si falla</span>` : '') +
+      (tab === 'retos' && (x.castigo || x.castigo_monedas) ? ` · <span class="pen">${[x.castigo ? sg(-x.castigo) + ' XP' : '', x.castigo_monedas ? sg(-x.castigo_monedas) + ' ◆' : ''].filter(Boolean).join(' ')} si falla</span>` : '') +
       (x.habilidades && x.habilidades.length ? ' · ' + x.habilidades.map(esc).join(', ') : '');
     return `<div class="item"><div class="body" onclick="editItem('${tab}',${i})"><div class="name">${esc(x.nombre)}</div><div class="meta">${meta}</div></div></div>`;
   }).join('');
@@ -282,7 +282,8 @@ function editItem(kind, i) {
         <div class="hint">Si el día que toca no lo marca antes de esa hora, cuenta como fallado.</div>
         </div>
       <div id="f_datew"><label>Fecha límite (opcional)</label><div class="rowi"><input id="f_fecha" type="date" value="${x && x.fecha ? x.fecha : ''}" style="flex:1;width:auto;text-align:left"><input id="f_hora" type="time" value="${x && x.hora ? x.hora : ''}" style="width:135px;text-align:left"></div>
-        <div class="hint">La hora es opcional: sin hora, vence al acabar el día.</div></div>
+        <div class="hint">La hora es opcional: sin hora, vence al acabar el día.</div>
+        <label>Castigo en monedas ◆ (si no lo hace antes de la fecha límite)</label><input id="f_penc" type="number" value="${x && x.castigo_monedas ? x.castigo_monedas : 0}"></div>
       <label id="f_penl">Castigo</label><input id="f_pen" type="number" value="${x && x.castigo !== undefined ? x.castigo : 10}">
       <label>Recordatorios (opcional)</label><div class="chips" id="f_avs"></div>
       <div class="rowi" style="margin-top:8px"><input id="f_at" type="time" style="width:120px;text-align:left"><input id="f_ad" type="date" style="flex:1;width:auto;text-align:left"><button class="btn ghost sm" onclick="addAv()">Añadir</button></div>
@@ -347,6 +348,7 @@ function saveItem() {
       item.fecha = f || null;
       item.hora = f ? (document.getElementById('f_hora').value || null) : null;
       item.castigo = f ? num('f_pen', 0) : 0;
+      item.castigo_monedas = f ? num('f_penc', 0) : 0;
     }
     if (document.getElementById('f_at').value) addAv();
     item.avisos = form.avisos.slice();

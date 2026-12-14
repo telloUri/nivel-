@@ -81,9 +81,9 @@
       "habilidades": [
         "estudios"
       ],
-      "fecha": null,
+      "fecha": "2026-12-15",
       "hora": null,
-      "castigo": 0,
+      "castigo": 50,
       "avisos": []
     }
   ],

@@ -63,33 +63,6 @@
       "avisos": []
     },
     {
-      "nombre": "mimimi",
-      "tipo": "único",
-      "xp": 10,
-      "monedas": 0,
-      "habilidades": [
-        "cultura"
-      ],
-      "fecha": null,
-      "hora": null,
-      "castigo": 0,
-      "avisos": []
-    },
-    {
-      "nombre": "hacer 20 operaciones de raíces y potencias",
-      "tipo": "único",
-      "xp": 30,
-      "monedas": 10,
-      "habilidades": [
-        "estudios"
-      ],
-      "fecha": "2026-12-16",
-      "hora": null,
-      "castigo": 50,
-      "castigo_monedas": 20,
-      "avisos": []
-    },
-    {
       "nombre": "tiempo productivo (1h)",
       "tipo": "repetido",
       "xp": 30,

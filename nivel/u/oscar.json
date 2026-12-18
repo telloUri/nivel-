@@ -10,8 +10,8 @@
     {
       "nombre": "estudiar 30 min",
       "tipo": "repetido",
-      "xp": 10,
-      "monedas": 5,
+      "xp": 0,
+      "monedas": 0,
       "habilidades": [
         "estudios"
       ],
@@ -21,7 +21,9 @@
         "X",
         "J"
       ],
-      "castigo": 10
+      "castigo": 0,
+      "hora": null,
+      "avisos": []
     },
     {
       "nombre": "leer 15 paginas",
@@ -86,6 +88,27 @@
       "castigo": 50,
       "castigo_monedas": 20,
       "avisos": []
+    },
+    {
+      "nombre": "tiempo productivo (1h)",
+      "tipo": "repetido",
+      "xp": 30,
+      "monedas": 10,
+      "habilidades": [
+        "cultura",
+        "ciencia"
+      ],
+      "dias": [
+        "L",
+        "M",
+        "X",
+        "J"
+      ],
+      "castigo": 20,
+      "hora": null,
+      "avisos": [
+        "17:00"
+      ]
     }
   ],
   "logros": [

@@ -108,6 +108,20 @@
       "castigo": 0,
       "castigo_monedas": 0,
       "avisos": []
+    },
+    {
+      "nombre": "premio por notas",
+      "tipo": "único",
+      "xp": 150,
+      "monedas": 115,
+      "habilidades": [
+        "estudios"
+      ],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "castigo_monedas": 0,
+      "avisos": []
     }
   ],
   "logros": [

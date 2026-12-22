@@ -97,6 +97,18 @@
       "castigo": 0,
       "castigo_monedas": 0,
       "avisos": []
+    },
+    {
+      "nombre": "física y quimica",
+      "tipo": "único",
+      "xp": 10,
+      "monedas": 0,
+      "habilidades": [],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "castigo_monedas": 0,
+      "avisos": []
     }
   ],
   "logros": [

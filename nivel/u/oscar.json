@@ -68,7 +68,8 @@
       "xp": 30,
       "monedas": 10,
       "habilidades": [
-        "cultura"
+        "cultura",
+        "programacion"
       ],
       "dias": [
         "L",
@@ -87,7 +88,9 @@
       "tipo": "único",
       "xp": 100,
       "monedas": 0,
-      "habilidades": [],
+      "habilidades": [
+        "programacion"
+      ],
       "fecha": null,
       "hora": null,
       "castigo": 0,
@@ -112,13 +115,17 @@
       "nombre": "problema del jutge difícil",
       "xp": 40,
       "monedas": 20,
-      "habilidades": []
+      "habilidades": [
+        "programacion"
+      ]
     },
     {
       "nombre": "ejercicio jutge facil",
       "xp": 20,
       "monedas": 10,
-      "habilidades": []
+      "habilidades": [
+        "programacion"
+      ]
     }
   ],
   "recompensas": [
@@ -147,5 +154,23 @@
       "precio": 200
     }
   ],
-  "comandos": []
+  "comandos": [],
+  "habilidades_cambios": [
+    {
+      "id": "fix2212-1",
+      "de": "ciencia",
+      "a": "programacion"
+    },
+    {
+      "id": "fix2212-2",
+      "de": "programación",
+      "a": "programacion"
+    },
+    {
+      "id": "fix2212-3",
+      "de": "ciencias",
+      "a": null
+    }
+  ],
+  "ajustes": []
 }

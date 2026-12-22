@@ -107,7 +107,7 @@ let cat = null, catSha = null;               // catálogo del usuario selecciona
 let dirtyUsers = false, dirtyCat = false;
 let tab = 'retos';
 
-const emptyCat = () => ({ habilidades: [], retos: [], logros: [], recompensas: [], comandos: [] });
+const emptyCat = () => ({ habilidades: [], retos: [], logros: [], recompensas: [], comandos: [], habilidades_cambios: [], ajustes: [] });
 
 async function start() {
   if (!REPO || !TOKEN) return renderLogin();
@@ -176,35 +176,36 @@ function repText(r) {
   return (!r.cada || r.cada <= 1 ? 'Diario' : 'Cada ' + r.cada + ' días') + (r.hora ? ' antes de las ' + r.hora : '');
 }
 const CMDTXT = c => c.tipo === 'xp' ? 'Poner XP a ' + c.valor : c.tipo === 'monedas' ? 'Poner monedas a ' + c.valor : c.tipo === 'reset_niveles' ? 'Restablecer niveles' : c.tipo === 'borrar_historial' ? 'Borrar historial' : c.tipo;
+const ajTxt = a => (a.stat === 'monedas' ? 'Monedas' : a.stat === 'xp' ? 'XP general' : a.habilidad) + ' ' + sg(a.valor) + (a.stat === 'monedas' ? ' ◆' : ' XP');
+const statList = () => [{ stat: 'xp', n: 'XP general' }, { stat: 'monedas', n: 'Monedas ◆' }].concat(cat.habilidades.map(h => ({ stat: 'habilidad', habilidad: h, n: h })));
 function cuentaView() {
-  const cmds = (cat.comandos || []).slice().reverse();
-  return `<h2>Ajustar cuenta</h2>
-    <div class="hint" style="margin:0 4px 6px">Se aplica en su app la próxima vez que se sincronice (al abrirla). Caduca a los 3 días: si no abre la app antes, no se aplica. Deja en blanco lo que no quieras cambiar.</div>
-    <div class="row"><div><label>Poner XP a</label><input id="k_xp" type="number" placeholder="sin cambios"></div>
-      <div><label>Poner monedas a</label><input id="k_c" type="number" placeholder="sin cambios"></div></div>
-    <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--txt)"><input id="k_reset" type="checkbox" style="width:auto"> Restablecer niveles (XP y habilidades a 0)</label>
-    <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--txt)"><input id="k_hist" type="checkbox" style="width:auto"> Borrar historial</label>
-    <div class="actions"><button class="btn" onclick="sendCmds()">Aplicar y guardar</button></div>
-    <h2>Ajustes enviados</h2>` + (cmds.length ? cmds.map(c => `<div class="item"><div class="body"><div class="name">${esc(CMDTXT(c))}</div><div class="meta">${new Date(c.fecha).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div></div>`).join('')
+  const sent = (cat.comandos || []).map(c => ({ t: CMDTXT(c), fecha: c.fecha })).concat((cat.ajustes || []).map(c => ({ t: ajTxt(c), fecha: c.fecha }))).sort((a, b) => a.fecha < b.fecha ? 1 : -1);
+  return `<h2>Sumar o restar</h2>
+    <div class="hint" style="margin:0 4px 6px">Pon un número (10 suma, -10 resta) y pulsa Añadir. Se guarda al momento y le sale un aviso cuando abra la app. Caduca si no la abre en 3 días.</div>
+    ${statList().map((s, i) => `<div class="item"><div class="body"><div class="name">${esc(s.n)}</div></div>
+      <input id="k_${i}" type="number" placeholder="±10" aria-label="${esc(s.n)}" style="width:92px;margin:0 8px 0 0"><button class="btn ghost sm" onclick="sendAdj(${i})">Añadir</button></div>`).join('')}
+    <div class="actions"><button class="btn ghost" onclick="sendHist()">Borrar historial</button></div>
+    <h2>Ajustes enviados</h2>` + (sent.length ? sent.map(c => `<div class="item"><div class="body"><div class="name">${esc(c.t)}</div><div class="meta">${new Date(c.fecha).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div></div>`).join('')
       : '<div class="empty">Aún no has enviado ningún ajuste.</div>');
 }
-async function sendCmds() {
-  const xs = document.getElementById('k_xp').value.trim(), cs = document.getElementById('k_c').value.trim();
-  const reset = document.getElementById('k_reset').checked, hist = document.getElementById('k_hist').checked;
-  const now = new Date().toISOString(), base = Date.now().toString(36);
-  const list = [];
-  // orden: primero restablecer, luego fijar valores, al final el historial
-  if (reset) list.push({ tipo: 'reset_niveles' });
-  if (xs !== '' && !isNaN(parseInt(xs, 10))) list.push({ tipo: 'xp', valor: Math.max(0, parseInt(xs, 10)) });
-  if (cs !== '' && !isNaN(parseInt(cs, 10))) list.push({ tipo: 'monedas', valor: parseInt(cs, 10) });
-  if (hist) list.push({ tipo: 'borrar_historial' });
-  if (!list.length) return toast('No has puesto ningún cambio');
-  const u = users.usuarios.find(x => slug(x.nombre) === cur);
-  if (!confirm('¿Aplicar a ' + (u ? u.nombre : cur) + '?\n\n' + list.map(CMDTXT).join('\n'))) return;
-  cat.comandos = (cat.comandos || []).concat(list.map((c, i) => Object.assign({ id: base + '-' + i, fecha: now }, c))).slice(-30);
+let sending = false;
+// guarda un ajuste; si falla el guardado lo retira, para que al reintentar no se mande dos veces
+async function sendNow(key, item) {
+  if (sending) return;
+  sending = true;
+  const was = dirtyCat, c = cat;
+  item.id = Date.now().toString(36) + '-0'; item.fecha = new Date().toISOString();
+  c[key] = (c[key] || []).concat(item).slice(-60);
   dirtyCat = true;
-  await saveAll();
+  try { await saveAll(); if (dirtyCat) { c[key] = c[key].filter(x => x.id !== item.id); dirtyCat = was; render(); } }
+  finally { sending = false; }
 }
+function sendAdj(i) {
+  const s = statList()[i], v = parseInt(document.getElementById('k_' + i).value, 10);
+  if (!v) return toast('Pon un número, por ejemplo 10 o -10');
+  sendNow('ajustes', s.stat === 'habilidad' ? { stat: s.stat, habilidad: s.habilidad, valor: v } : { stat: s.stat, valor: v });
+}
+function sendHist() { if (confirm('¿Borrar el historial de su app?')) sendNow('comandos', { tipo: 'borrar_historial' }); }
 function listView() {
   if (tab === 'cuenta') return cuentaView();
   const add = `<button class="btn ghost sm" id="addbtn" onclick="editItem('${tab}')">+ Añadir</button>`;
@@ -332,6 +333,7 @@ function saveItem() {
   let item;
   if (kind === 'habilidades') {
     const old = i !== undefined ? list[i] : null;
+    if (old && old !== nombre) { skillChange(old, nombre); (cat.ajustes || []).forEach(a => { if (a.habilidad === old) a.habilidad = nombre; }); }
     if (old && old !== nombre) ['retos', 'logros'].forEach(k => cat[k].forEach(x => { if (x.habilidades) x.habilidades = x.habilidades.map(h => h === old ? nombre : h); }));
     item = nombre;
   } else if (kind === 'recompensas') item = { nombre, precio: num('f_p', 50) };
@@ -356,8 +358,17 @@ function saveItem() {
   if (i !== undefined) list[i] = item; else list.push(item);
   dirtyCat = true; closeModal(); render();
 }
+// La app necesita saber qué habilidad se renombra o se borra; si solo viera la lista nueva, crearía otra
+function skillChange(de, a) {
+  cat.habilidades_cambios = (cat.habilidades_cambios || []).concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), de, a }).slice(-100);
+}
 function delItem() {
   const { kind, i } = form;
+  if (kind === 'habilidades') {
+    const n = cat.habilidades[i];
+    if (!confirm('¿Borrar "' + n + '"? Pierde el nivel y la XP de esa habilidad. Para cambiarle el nombre, edítalo y pulsa Aceptar.')) return;
+    skillChange(n, null); cat.ajustes = (cat.ajustes || []).filter(a => a.habilidad !== n);
+  }
   if (kind === 'habilidades') { const n = cat.habilidades[i]; ['retos', 'logros'].forEach(k => cat[k].forEach(x => { if (x.habilidades) x.habilidades = x.habilidades.filter(h => h !== n); })); }
   cat[kind].splice(i, 1); dirtyCat = true; closeModal(); render();
 }
@@ -373,6 +384,7 @@ async function saveAll() {
       // no vuelve a aplicar ajustes viejos (como "restablecer niveles") y no se borra el progreso.
       const limite = Date.now() - 3 * 24 * 3600 * 1000;
       cat.comandos = (cat.comandos || []).filter(c => new Date(c.fecha).getTime() > limite);
+      cat.ajustes = (cat.ajustes || []).filter(c => new Date(c.fecha).getTime() > limite);
       const data = Object.assign({ usuario: u ? u.nombre : cur, actualizado: new Date().toISOString() }, cat);
       catSha = await writeFile('nivel/u/' + cur + '.json', data, catSha, 'Misiones de ' + (u ? u.nombre : cur));
       dirtyCat = false;

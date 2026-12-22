@@ -4,8 +4,7 @@
   "habilidades": [
     "estudios",
     "cultura",
-    "programacion",
-    "ciencias"
+    "programacion"
   ],
   "retos": [
     {
@@ -69,8 +68,7 @@
       "xp": 30,
       "monedas": 10,
       "habilidades": [
-        "cultura",
-        "programacion"
+        "cultura"
       ],
       "dias": [
         "L",
@@ -89,9 +87,7 @@
       "tipo": "único",
       "xp": 100,
       "monedas": 0,
-      "habilidades": [
-        "programacion"
-      ],
+      "habilidades": [],
       "fecha": null,
       "hora": null,
       "castigo": 0,
@@ -116,17 +112,13 @@
       "nombre": "problema del jutge difícil",
       "xp": 40,
       "monedas": 20,
-      "habilidades": [
-        "programacion"
-      ]
+      "habilidades": []
     },
     {
       "nombre": "ejercicio jutge facil",
       "xp": 20,
       "monedas": 10,
-      "habilidades": [
-        "programacion"
-      ]
+      "habilidades": []
     }
   ],
   "recompensas": [

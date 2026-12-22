@@ -108,6 +108,20 @@
       "castigo": 0,
       "castigo_monedas": 0,
       "avisos": []
+    },
+    {
+      "nombre": "200 xp",
+      "tipo": "único",
+      "xp": 200,
+      "monedas": 0,
+      "habilidades": [
+        "programacion"
+      ],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "castigo_monedas": 0,
+      "avisos": []
     }
   ],
   "logros": [

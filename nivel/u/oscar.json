@@ -82,6 +82,20 @@
       "avisos": [
         "17:00"
       ]
+    },
+    {
+      "nombre": "quiero 10 más",
+      "tipo": "único",
+      "xp": 100,
+      "monedas": 0,
+      "habilidades": [
+        "ciencia"
+      ],
+      "fecha": null,
+      "hora": null,
+      "castigo": 0,
+      "castigo_monedas": 0,
+      "avisos": []
     }
   ],
   "logros": [

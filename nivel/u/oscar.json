@@ -4,8 +4,8 @@
   "habilidades": [
     "estudios",
     "cultura",
-    "programación",
-    "ciencia"
+    "programacion",
+    "ciencias"
   ],
   "retos": [
     {
@@ -70,7 +70,7 @@
       "monedas": 10,
       "habilidades": [
         "cultura",
-        "programación"
+        "programacion"
       ],
       "dias": [
         "L",
@@ -90,7 +90,7 @@
       "xp": 100,
       "monedas": 0,
       "habilidades": [
-        "programación"
+        "programacion"
       ],
       "fecha": null,
       "hora": null,
@@ -117,7 +117,7 @@
       "xp": 40,
       "monedas": 20,
       "habilidades": [
-        "programación"
+        "programacion"
       ]
     },
     {
@@ -125,7 +125,7 @@
       "xp": 20,
       "monedas": 10,
       "habilidades": [
-        "programación"
+        "programacion"
       ]
     }
   ],

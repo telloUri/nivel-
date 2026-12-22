@@ -172,5 +172,12 @@
       "a": null
     }
   ],
-  "ajustes": []
+  "ajustes": [
+    {
+      "stat": "xp",
+      "valor": -200,
+      "id": "mxyszr5b-0",
+      "fecha": "2026-12-22T14:32:54.575Z"
+    }
+  ]
 }

@@ -167,6 +167,10 @@
     {
       "nombre": "ni poner ni recoger la mesa",
       "precio": 200
+    },
+    {
+      "nombre": "ver YouTube shorts (día)",
+      "precio": 40
     }
   ],
   "comandos": [],
